@@ -1,94 +1,67 @@
-# 中国民俗灵异短篇 Skill
+# 中国民俗灵异短篇创作 Skill（中文说明）
 
-> **当前版本：V0.1**  
-> 首个公开项目版本：完成 Narrative DNA 提炼、知识库素材隔离、中国民俗真实性控制、原创故事生成与原创性复检。
+> **当前版本：V1.0**
+> 完整覆盖 Narrative DNA 提炼、对照语料与负空间（`NEVER`）、素材隔离墙双检、三档悬疑手法与钩子动态多选、中国民俗真实性控制、去 AI 味写作工艺，以及与独立逻辑质检 Skill 的下游交接。
 
+---
 
-## 用途
+## 核心定位
 
-这是一个面向 **中国民俗 / 中国民间传统灵异短篇** 的 Agent Skill。
+最大铁律不变：
 
-它做两件事：
+> **知识库只教 AI“怎么写”，绝不教 AI“写什么”。**
 
-1. 从你的故事知识库中提炼 **Narrative DNA**；
-2. 根据 Narrative DNA 创作 **全新的故事**。
+本 Skill 支持 5 个模式：
+1. **EXTRACT（DNA 提炼）**：把你的短篇样本拆成 `METHOD / CONTENT` 双栏观察卡，只汇总写作方法，输出可复用的 `Narrative DNA Profile` 与 15 项量化基线。
+2. **CREATE（原创创作）**：不回读旧故事找情节；先根据 DNA 动态推荐「经典 / 热门 / 创新」悬疑手法与开场钩子（支持多选），再建策划卡写全新故事，并自动跑隔离墙与风格回归脚本。
+3. **COMPARE（风格比对）**：机器指标 + 人工评审，精准定位成稿“哪里不像你的风格”。
+4. **REVISE（定向改稿）**：只调视角、节奏、信息释放、感官细节与结尾，绝不从知识库抄素材。
+5. **TEST（跨题材迁移测试）**：用同一份 DNA 写同题材 + 远题材两篇，验证学到的是可迁移方法而非场景过拟合。
 
-最大原则：
-
-> **知识库只教 AI“怎么写”，不告诉 AI“写什么”。**
-
-知识库中的人物、情节、鬼怪、地点、禁忌组合、反转、台词等默认禁止进入新故事。
-
-## 文件结构
-
-```text
-chinese-folk-supernatural-story/
-├── SKILL.md
-├── README.zh-CN.md
-├── knowledge-base/
-│   └── README.md
-├── references/
-│   ├── narrative-dna-framework.md
-│   ├── folk-authenticity.md
-│   └── originality-firewall.md
-└── templates/
-    ├── narrative-dna-profile.md
-    ├── story-brief.md
-    └── story-evaluation.md
-```
-
-> 中文说明：
-> - `SKILL.md`：Skill 的核心规则与执行流程。
-> - `knowledge-base/`：后续放你的灵异短篇知识库样本。
-> - `references/`：叙事 DNA、民俗真实性、原创性等分析规则。
-> - `templates/`：提炼结果、故事策划与成稿评估模板。
+---
 
 ## 推荐工作流
 
 ```text
-故事知识库
+故事知识库（STYLE_SOURCE）
+   ↓  语料摄入清洗 + 分组（可选对照语料）
+EXTRACT（逐篇 METHOD/CONTENT 双栏隔离 → 脱敏汇总）
    ↓
-EXTRACT
+Narrative DNA Profile + 量化基线（style_similarity.py --baseline）
    ↓
-Narrative DNA Profile
+用户给出新主题（STORY_SOURCE：用户设定 / 独立研究 / 原创虚构）
    ↓
-用户给新主题
+动态推荐「经典 / 热门 / 创新」悬疑手法与钩子（用户多选组合）
    ↓
-独立研究 / 原创 STORY_SOURCE
+Story Brief（含规则-感官后果接通表 + 防撞音起名）
    ↓
-Story Brief
+CREATE（自然中文写作，去 AI 味）
    ↓
-CREATE
+双脚本自动化体检：firewall_check.py（隔离墙 + 时间/历法/信仰锚点抽取与联网核验提醒）+ style_similarity.py（风格回归）
    ↓
-原创中国民俗灵异短篇
-   ↓
-原创性 + 民俗真实性复检
+出厂前 8 项基本逻辑、传统历法黄历与信仰自检闸门（必要项主动联网核验，有硬伤先修）
+   ↓（可选，重要定稿独立上下文深度盲审）
+移交 short-story-integrity-reviewer（8 专项盲审 Critical=0）/ audio-adaptation-audit（有声听觉审计）
 ```
 
-> 中文说明：知识库只参与 `EXTRACT` 阶段，用来提炼“怎么写”；进入 `CREATE` 后，故事素材必须来自用户的新主题、独立研究或原创设定，避免把旧故事换皮复用。
+---
 
-## 之后你准备知识库时
+## 为什么内置「基本自检」，同时仍保留独立的逻辑质检 Skill？
 
-不需要先把内容重新整理成“资料卡”。
+采用**两层防线**设计：
+- **第一层（内置出厂底线）**：`references/logic-self-check.md` + `firewall_check.py` 的段落时间/历法/信仰锚点抽取与联网核验提醒。每次写完必过，专杀时间倒流、数字打架、公农历/黄历/时辰更次/做七算错、道佛民间信仰串台、设定前后吃书等硬伤——哪怕只装了这一个 Skill，交出去的稿子也不会被懂行读者吐槽“太水/外行”。
+- **第二层（外部独立盲审）**：`short-story-integrity-reviewer` 保持独立，用**全新上下文 + 8 专项审查器**做深层交叉盲审（防创作者自查时的隐性脑补），且能继续通用服务于其他非民俗题材短篇。
 
-直接提供完整短篇正文更好，因为 Skill 需要观察：
-- 句长与段落
-- 对白密度
-- 节奏
-- 信息释放
-- 异常升级
-- 结尾余韵
+---
 
-如果样本来自不同风格的作者或系列，请尽量分组。
+## 准备知识库建议
 
-## 兼容性
+- 直接放**完整短篇正文**（`.md` / `.txt`），不要提前改写成梗概或资料卡。
+- 放入 `knowledge-base/corpus/<分组名>/`；不同作者或明显不同系列**务必分目录**。
+- 建议样本数：`≥ 3 篇` 建立初步模式，`8–15 篇` 提炼稳定 DNA；如能放 `2–5 篇` 其他作者同题材作品到 `knowledge-base/control/` 做对照语料，作者辨识度会大幅提升。
 
-核心为标准 `SKILL.md + resources/templates` 结构，可作为 Agent Skill 文件夹使用。
-实际安装目录和触发方式取决于 Codex、Claude Code、Cursor 等宿主环境。
+---
 
 ## 来源说明
 
-设计思路参考了 `haowjy/creative-writing-skills` 中 style-creator / style-analysis
-“从 prose samples 提炼可复用 voice/style principles”的方法，并针对中国民俗灵异短篇重新设计了分析框架、素材隔离、民俗真实性与原创性规则。
-
-参考项目采用 Apache-2.0 License。本 Skill 中的中文规则与模板为重新编写内容。
+设计思路参考了 `haowjy/creative-writing-skills` 中从样本提炼可复用写作风格原则的方法，在此基础上针对中国民俗灵异短篇全面重写了中文叙事框架、素材隔离墙、民俗真实性边界、三档悬疑手法菜单与纯 Python 3 校验脚本。参考项目采用 Apache-2.0 License，本仓库规则、模板与脚本均为独立编写内容。

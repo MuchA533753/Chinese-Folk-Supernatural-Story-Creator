@@ -1,3 +1,9 @@
-# 忽略 macOS Finder 元数据，避免将本地资源叉文件提交到仓库。
+# 忽略 macOS Finder 元数据与临时测试产物
 .DS_Store
 ._*
+__pycache__/
+*.pyc
+knowledge-base/corpus/
+knowledge-base/control/
+knowledge-base/styles/
+knowledge-base/manifest.json
